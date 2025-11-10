@@ -1,0 +1,184 @@
+<header style="background:#004d99;color:#fff;padding:1rem;text-align:center;font-family:Arial,sans-serif;">
+  <h1>Carpool App Smoke Test</h1>
+  <p style="margin:0.25rem 0 0;font-weight:normal;font-size:1rem;">UI & Server Rendering Validation</p>
+</header>
+
+<main style="max-width:480px;margin:2rem auto;padding:1rem;font-family:Arial,sans-serif;color:#222;">
+  <section aria-labelledby="auth-section" style="margin-bottom:2rem;">
+    <h2 id="auth-section" style="font-size:1.25rem;border-bottom:2px solid #004d99;padding-bottom:0.25rem;">User Authentication</h2>
+    <form id="auth-form" aria-describedby="auth-feedback" novalidate style="display:flex;flex-direction:column;gap:0.75rem;">
+      <label for="email" style="font-weight:bold;">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required aria-required="true" placeholder="user@example.com" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <label for="password" style="font-weight:bold;">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required aria-required="true" placeholder="••••••••" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <button type="submit" style="background:#004d99;color:#fff;padding:0.75rem;border:none;border-radius:4px;font-size:1rem;cursor:pointer;transition:background-color 0.3s ease;">Sign In</button>
+      <div id="auth-feedback" role="alert" aria-live="polite" style="color:#d8000c;min-height:1.25rem;font-size:0.9rem;"></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="ride-section" style="margin-bottom:2rem;">
+    <h2 id="ride-section" style="font-size:1.25rem;border-bottom:2px solid #004d99;padding-bottom:0.25rem;">Ride Creation & Search</h2>
+    <form id="ride-form" aria-describedby="ride-feedback" novalidate style="display:flex;flex-direction:column;gap:0.75rem;">
+      <label for="origin" style="font-weight:bold;">Origin</label>
+      <input type="text" id="origin" name="origin" required aria-required="true" placeholder="City or address" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <label for="destination" style="font-weight:bold;">Destination</label>
+      <input type="text" id="destination" name="destination" required aria-required="true" placeholder="City or address" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <label for="date" style="font-weight:bold;">Date</label>
+      <input type="date" id="date" name="date" required aria-required="true" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <label for="time" style="font-weight:bold;">Time</label>
+      <input type="time" id="time" name="time" required aria-required="true" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <label for="seats" style="font-weight:bold;">Available Seats</label>
+      <input type="number" id="seats" name="seats" min="1" max="10" value="1" required aria-required="true" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <label for="price" style="font-weight:bold;">Price per Seat ($)</label>
+      <input type="number" id="price" name="price" min="0" step="0.01" value="0" required aria-required="true" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;">
+      
+      <button type="submit" style="background:#004d99;color:#fff;padding:0.75rem;border:none;border-radius:4px;font-size:1rem;cursor:pointer;transition:background-color 0.3s ease;">Create Ride Offer</button>
+      <div id="ride-feedback" role="alert" aria-live="polite" style="color:#d8000c;min-height:1.25rem;font-size:0.9rem;"></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="booking-section" style="margin-bottom:2rem;">
+    <h2 id="booking-section" style="font-size:1.25rem;border-bottom:2px solid #004d99;padding-bottom:0.25rem;">Booking & Confirmation</h2>
+    <div id="booking-area" style="border:1px solid #ccc;border-radius:4px;padding:1rem;background:#f9f9f9;">
+      <p>No active ride requests.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="status-section" style="margin-bottom:2rem;">
+    <h2 id="status-section" style="font-size:1.25rem;border-bottom:2px solid #004d99;padding-bottom:0.25rem;">Real-time Status</h2>
+    <div id="status-area" style="border:1px solid #ccc;border-radius:4px;padding:1rem;background:#f9f9f9;">
+      <p>Server and UI rendering are operational.</p>
+    </div>
+  </section>
+</main>
+
+<footer style="text-align:center;padding:1rem;font-family:Arial,sans-serif;color:#666;border-top:1px solid #ddd;">
+  <small>© 2024 Carpool App Smoke Test - All rights reserved.</small>
+</footer>
+
+<style>
+  button:focus,
+  input:focus {
+    outline: 3px solid #004d99;
+    outline-offset: 2px;
+  }
+  button:hover {
+    background-color: #003366;
+  }
+  form input:invalid {
+    border-color: #d8000c;
+  }
+</style>
+
+<script>
+  (() => {
+    'use strict';
+
+    // Utility: sanitize text for display
+    function sanitize(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Authentication form handling
+    const authForm = document.getElementById('auth-form');
+    const authFeedback = document.getElementById('auth-feedback');
+
+    authForm.addEventListener('submit', event => {
+      event.preventDefault();
+      authFeedback.textContent = '';
+      const email = authForm.email.value.trim();
+      const password = authForm.password.value;
+
+      if (!email || !password) {
+        authFeedback.textContent = 'Please enter both email and password.';
+        return;
+      }
+
+      // Simulate server authentication delay and response
+      authFeedback.style.color = '#004d99';
+      authFeedback.textContent = 'Signing in...';
+
+      setTimeout(() => {
+        // Simple mock validation
+        if (email === 'test@example.com' && password === 'password123') {
+          authFeedback.style.color = 'green';
+          authFeedback.textContent = 'Sign-in successful!';
+        } else {
+          authFeedback.style.color = '#d8000c';
+          authFeedback.textContent = 'Invalid email or password.';
+        }
+      }, 1000);
+    });
+
+    // Ride creation form handling
+    const rideForm = document.getElementById('ride-form');
+    const rideFeedback = document.getElementById('ride-feedback');
+    const bookingArea = document.getElementById('booking-area');
+
+    rideForm.addEventListener('submit', event => {
+      event.preventDefault();
+      rideFeedback.textContent = '';
+
+      const origin = rideForm.origin.value.trim();
+      const destination = rideForm.destination.value.trim();
+      const date = rideForm.date.value;
+      const time = rideForm.time.value;
+      const seats = parseInt(rideForm.seats.value, 10);
+      const price = parseFloat(rideForm.price.value);
+
+      if (!origin || !destination || !date || !time || isNaN(seats) || seats < 1 || isNaN(price) || price < 0) {
+        rideFeedback.textContent = 'Please fill out all fields correctly.';
+        return;
+      }
+
+      // Simulate ride creation success
+      rideFeedback.style.color = 'green';
+      rideFeedback.textContent = 'Ride offer created successfully!';
+
+      // Update booking area with a mock ride offer
+      bookingArea.innerHTML = `
+        <p><strong>Ride Offer:</strong> ${sanitize(origin)} → ${sanitize(destination)}</p>
+        <p><strong>Date & Time:</strong> ${sanitize(date)} at ${sanitize(time)}</p>
+        <p><strong>Seats Available:</strong> ${seats}</p>
+        <p><strong>Price per Seat:</strong> $${price.toFixed(2)}</p>
+        <button id="request-ride-btn" style="background:#004d99;color:#fff;padding:0.5rem 1rem;border:none;border-radius:4px;cursor:pointer;transition:background-color 0.3s ease;">Request to Join Ride</button>
+        <div id="request-feedback" role="alert" aria-live="polite" style="margin-top:0.5rem;font-size:0.9rem;"></div>
+      `;
+
+      // Wire up request button
+      const requestBtn = document.getElementById('request-ride-btn');
+      const requestFeedback = document.getElementById('request-feedback');
+
+      requestBtn.addEventListener('click', () => {
+        requestFeedback.style.color = '#004d99';
+        requestFeedback.textContent = 'Sending ride request...';
+
+        setTimeout(() => {
+          // Simulate driver response randomly
+          const accepted = Math.random() > 0.3;
+          if (accepted) {
+            requestFeedback.style.color = 'green';
+            requestFeedback.textContent = 'Your request was accepted by the driver!';
+          } else {
+            requestFeedback.style.color = '#d8000c';
+            requestFeedback.textContent = 'Your request was rejected by the driver.';
+          }
+        }, 1500);
+      });
+    });
+
+    // Accessibility: focus first input on page load
+    window.addEventListener('load', () => {
+      authForm.email.focus();
+    });
+  })();
+</script>
